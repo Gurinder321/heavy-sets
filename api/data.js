@@ -18,8 +18,13 @@ async function redis(...cmd) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const pass = process.env.APP_PASSCODE;
-  if (!(env('KV_REST_API_URL') || env('UPSTASH_REDIS_REST_URL'))) return res.status(503).json({ error: 'no_database' });
-  if (!pass || pass.length < 8) return res.status(503).json({ error: 'no_passcode' });
+  // Says which setup step is missing (never any values).
+  const db = !!(env('KV_REST_API_URL') || env('UPSTASH_REDIS_REST_URL')), ok = !!pass && pass.length >= 8;
+  if (!db || !ok) return res.status(503).json({
+    error: db ? 'no_passcode' : 'no_database',
+    database: db ? 'connected' : env('REDIS_URL') ? 'other_redis' : 'missing',
+    passcode: ok ? 'set' : pass ? 'too_short' : 'missing',
+  });
   try {
     // At most 10 wrong passcodes per address every 15 minutes.
     const ip = String(req.headers['x-real-ip'] || 'unknown');
