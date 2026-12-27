@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Heavy sets</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#c4241b">
-<meta name="claude:search" content="A phone-first weightlifting tracker, like a gym log or workout app. It runs a four-workout high-intensity program with two hard sets per exercise. Log weight and reps, run rest and tempo timers, swap exercises from a library, see plates to load, follow progress charts and ask Claude for a training review. Bold red and iron look with a large weight plate.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#110e0d">
+<meta name="claude:search" content="A phone-first weightlifting tracker, like a gym log or workout app. It runs a four-workout high-intensity program with two hard sets per exercise. Log weight and reps, run rest and tempo timers, swap exercises from a library, see plates to load, follow progress charts and ask Claude for a training review. Near-black look with red accents and a large red weight plate.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14110f);--ink:light-dark(#191513,#f6f1ec);--mut:light-dark(#665d57,#b0a59d);--pan:light-dark(#f3efeb,#221d1a);--line:light-dark(#dcd4cd,#3a322d);--red:light-dark(#c4241b,#b3211a);--rt:light-dark(#b51f17,#ff8377);--done:light-dark(#191513,#f6f1ec);--dt:light-dark(#fff,#191513);--gold:#f2b81f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#110e0d;--ink:#f6f1ec;--mut:#b0a59d;--pan:#1f1a18;--line:#372f2b;--red:#c9291f;--rt:#ff5447;--gold:#f2b81f}
+html{background:var(--bg)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -27,15 +27,14 @@ section{padding:22px 16px 6px}section>h2{margin-bottom:10px}
 body.wo main{padding-bottom:390px}
 </style></head><body>
 <style>
-.hero{position:relative;overflow:hidden;background:var(--red);color:#fff;padding:18px 16px 20px;min-height:350px;display:flex;flex-direction:column}
+.hero{position:relative;overflow:hidden;background:var(--pan);color:#fff;border-radius:0 0 20px 20px;padding:18px 16px 20px;min-height:350px;display:flex;flex-direction:column}
 .hero>*{position:relative}.hero .plate{position:absolute;right:-120px;top:28px;width:310px;height:310px}
 .hero h1{font-size:52px;max-width:210px;margin-top:22px}.hero .why{max-width:200px;margin:10px 0 18px}
-.hero .go{margin-top:auto;background:#fff;color:#191513}.hero .ico{background:#0003;color:#fff}
+.hero .go{margin-top:auto;background:var(--red);color:#fff;box-shadow:0 0 0 6px var(--pan)}.hero .ico{background:#110e0dcc;color:#fff}
 .hero .row{z-index:1}
 .list button.item{display:flex;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 0;align-items:center;gap:12px;font-weight:500}
 .item b{display:block;font-size:17px}.item .day{font-size:22px;width:56px;color:var(--rt);flex:none;white-space:nowrap}
 .wh{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}
-body.wo{color-scheme:dark;--bg:#110e0d;--pan:#1f1a18;--line:#372f2b;--red:#c9291f}
 .wbar{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 12px 10px;display:flex;align-items:center;gap:8px}
 .wbar .tl{background:none;padding:4px 6px;display:grid;justify-items:center;gap:3px;font-size:14px;min-width:54px}.wbar .tl svg{width:26px;height:26px}
 #clock{margin-left:auto;background:var(--pan);border-radius:8px;min-height:46px;padding:0 12px;display:grid;place-items:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -75,8 +74,8 @@ dialog::backdrop{background:#000a}dialog .top{position:sticky;top:0;background:v
 .empty{background:var(--pan);border-radius:14px;padding:22px 18px}.empty h3{margin-bottom:6px}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border-radius:14px;margin-bottom:10px;background:var(--pan)}.msg.me{background:var(--ink);color:var(--bg);margin-left:15%}
 .bar2{display:flex;align-items:center;justify-content:center;height:150px;background:var(--pan);border-radius:12px;margin:12px 0}.bar2 i{display:block;height:12px;background:#9a938e}.bar2 b{display:grid;place-items:center;color:#fff;border-radius:4px;margin-right:2px;font-size:14px;width:30px}
-#tempo{position:fixed;inset:0;z-index:20;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
-#tempo .num{font-size:150px}#tempo h1{font-size:54px}#tempo button{background:#fff;color:#191513;min-width:200px}
+#tempo{position:fixed;inset:0;z-index:20;background:var(--bg);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
+#tempo .num{font-size:170px;color:var(--rt)}#tempo h1{font-size:54px}#tempo button{background:var(--red);color:#fff;min-width:200px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:140px;z-index:30;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-weight:600;max-width:88vw;width:max-content}
 </style>
 <main id="app"></main>
@@ -239,7 +238,7 @@ addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||window.we
 let lock;const awake=async()=>{try{if(act&&view==='workout')lock=await navigator.wakeLock?.request('screen');else{lock?.release();lock=null}}catch{}};
 
 /* Views */
-const PLATE=`<svg class="plate" viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a433f"/><stop offset="1" stop-color="#1b1715"/></linearGradient><path id="c1" d="M150 150m-92 0a92 92 0 1 1 184 0"/><path id="c2" d="M150 150m-108 0a108 108 0 0 0 216 0"/></defs><circle cx="158" cy="158" r="140" fill="#0003"/><circle cx="150" cy="150" r="144" fill="url(#g)"/><circle cx="150" cy="150" r="132" fill="none" stroke="#6b625c" stroke-width="3"/><circle cx="150" cy="150" r="126" fill="#282321"/><circle cx="150" cy="150" r="54" fill="url(#g)" stroke="#6b625c" stroke-width="2"/><circle cx="150" cy="150" r="24" fill="#c9c1ba"/><circle cx="150" cy="150" r="18" fill="#8d857f"/><circle cx="145" cy="145" r="8" fill="#d9d2cc"/><g fill="#efe7df" font-family="Barlow Condensed,sans-serif" font-weight="700" text-anchor="middle"><text font-size="38" letter-spacing="4"><textPath href="#c1" startOffset="50%">TWO SETS</textPath></text><text font-size="26" letter-spacing="5"><textPath href="#c2" startOffset="50%">ALL OUT</textPath></text></g></svg>`;
+const PLATE=`<svg class="plate" viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0392e"/><stop offset="1" stop-color="#8a1912"/></linearGradient><path id="c1" d="M150 150m-92 0a92 92 0 1 1 184 0"/><path id="c2" d="M150 150m-108 0a108 108 0 0 0 216 0"/></defs><circle cx="158" cy="158" r="140" fill="#0006"/><circle cx="150" cy="150" r="144" fill="url(#g)"/><circle cx="150" cy="150" r="132" fill="none" stroke="#f0685e" stroke-width="3"/><circle cx="150" cy="150" r="126" fill="#ad231a"/><circle cx="150" cy="150" r="54" fill="url(#g)" stroke="#f0685e" stroke-width="2"/><circle cx="150" cy="150" r="24" fill="#c9c1ba"/><circle cx="150" cy="150" r="18" fill="#8d857f"/><circle cx="145" cy="145" r="8" fill="#d9d2cc"/><g fill="#efe7df" font-family="Barlow Condensed,sans-serif" font-weight="700" text-anchor="middle"><text font-size="38" letter-spacing="4"><textPath href="#c1" startOffset="50%">TWO SETS</textPath></text><text font-size="26" letter-spacing="5"><textPath href="#c2" startOffset="50%">ALL OUT</textPath></text></g></svg>`;
 const V={
 home(){
  const n=next(),p=S.set.program[n],l=list().at(-1);let why='Four workouts, two hard sets each. Start here.';
