@@ -192,7 +192,7 @@ async function flush(){
   syncMsg=''}
  catch(e){syncMsg=e?.code==='quota_exceeded'?'Storage is full':e?.code==='invalid_argument'?'This account can’t save here':'Saved on this phone, waiting to sync'}
  flushing=false;const el=$('#sync');if(el)el.textContent=syncText()}
-const syncText=()=>syncMsg||(db?(Object.keys(S.dirty).length?'Syncing…':'All workouts synced'):OUT?'Saved in this browser only. Back up in Settings.':'Saved on this device only for now');
+const syncText=()=>syncMsg||(db?(Object.keys(S.dirty).length?'Syncing…':'All workouts synced'):OUT?'Saved in this browser only':'Saved on this device only for now');
 function connect(){
  const soft=()=>{if(['workout','coach'].includes(view)||sheet.open||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;render()};
  const coll=(name,key)=>db.collection(name).onSnapshot(s=>{
@@ -247,7 +247,7 @@ home(){
  return`<div class="hero">${PLATE}<div class="row sp"><b>Heavy sets</b><button class="ico" data-a="settings" aria-label="Settings">${ic('gear')}</button></div><b class="num" style="font-size:24px;margin-top:18px">Day ${n+1}</b><h1 style="margin-top:4px">${h(p.name)}</h1><p class="why">${why}</p>${a||`<button class="wide go" data-a="start" data-v="${n}">Start workout</button>`}</div>
  <section><h2>Your program</h2><p class="mut sm">Mentzer-style split, two sets per exercise. Tap a workout to change it.</p><div class="list">${S.set.program.map((d,i)=>`<button class="item" data-a="day" data-v="${i}"><span class="num day">Day ${i+1}</span><span class="grow"><b>${h(d.name)}${i===n?' <span class="sm" style="color:var(--rt)">Up next</span>':''}</b><span class="mut sm">${d.slots.map(s=>h(X(s.id).name)).join(', ')}</span></span>${ic('right')}</button>`).join('')}</div>
  <button class="txt" data-a="start" data-v="-1" style="margin-top:8px">Start an empty workout</button></section>
- <section>${l?`<h2>Last workout</h2><div class="list">${wrow(l)}</div>`:''}<p class="mut sm" id="sync" style="margin-top:12px">${syncText()}</p></section>`},
+ <section>${l?`<h2>Last workout</h2><div class="list">${wrow(l)}</div>`:''}<p class="mut sm" id="sync" style="margin-top:12px">${syncText()}</p>${OUT&&!pass?'<button class="wide" data-a="passcode" style="margin-top:8px">Save to your database</button>':''}</section>`},
 day(){
  const d=S.set.program[dayN];return`<div class="wh row"><button class="ico" data-a="go" data-v="home" aria-label="Back">${ic('back')}</button><h2 class="grow">${h(d.name)}</h2><button class="pri" data-a="start" data-v="${dayN}">Start</button></div>
  <section class="list">${d.slots.map((s,i)=>{const x=X(s.id);return`<button class="item" data-a="menu" data-v="${i}"><span class="grow"><b>${h(x.name)}</b><span class="mut sm">${s.n} sets of ${s.lo}–${s.hi} reps${s.ss&&d.slots[i+1]?', superset with next':''}</span></span>${ic('dots')}</button>`}).join('')||'<p class="mut">No exercises yet.</p>'}
@@ -364,7 +364,7 @@ let pickFor=null;
 const A={
  go:v=>go(v),close,settings(){
   const s=S.set;open('Settings',`<div style="display:grid;gap:14px"><label>Units<select id="s-unit"><option ${s.unit==='lb'?'selected':''}>lb</option><option ${s.unit==='kg'?'selected':''}>kg</option></select></label><label>Bar weight (${s.unit})<input id="s-bar" inputmode="decimal" value="${s.bar}"></label><label>Rest between sets<select id="s-rest">${[60,90,120,150,180,240,300].map(x=>`<option value="${x}" ${s.rest===x?'selected':''}>${mmss(x)}</option>`).join('')}</select></label><label>Days between workouts<select id="s-gap">${[1,2,3,4,5,6,7].map(x=>`<option ${s.gap===x?'selected':''}>${x}</option>`).join('')}</select></label><label>Tempo in seconds: lift, hold, lower<div class="row">${s.tempo.map((x,i)=>`<input id="s-t${i}" inputmode="numeric" value="${x}" aria-label="${['Lift','Hold','Lower'][i]} seconds">`).join('')}</div></label><label class="row"><input type="checkbox" id="s-sound" ${s.sound?'checked':''}> Timer sounds</label></div>
-  <h3 style="margin:22px 0 10px">Your data</h3><div class="menu">${saver?'<button data-a="csv">Export workouts (CSV)</button><button data-a="json">Save a full backup</button>':''}<label>Restore a backup<input type="file" id="s-file" accept=".json,application/json"></label><button data-a="reset" style="margin-top:16px">Reset program to the original four workouts</button></div><p class="sm mut">${syncText()}</p>`)},
+  <h3 style="margin:22px 0 10px">Your data</h3><div class="menu">${OUT?`<button data-a="passcode">${pass?'Change database passcode':'Save to your database'}</button>`:''}${saver?'<button data-a="csv">Export workouts (CSV)</button><button data-a="json">Save a full backup</button>':''}<label>Restore a backup<input type="file" id="s-file" accept=".json,application/json"></label><button data-a="reset" style="margin-top:16px">Reset program to the original four workouts</button></div><p class="sm mut">${syncText()}</p>`)},
  day:v=>{dayN=+v;go('day')},
  start(v){
   if(act){toast('Finish or discard your current workout first');view='workout';return render(1)}
@@ -443,6 +443,7 @@ const A={
  delw(v){open('Delete this workout?',`<p style="margin-bottom:16px">It will be removed from your history and charts. This can’t be undone.</p><div class="menu"><button class="pri" data-a="delw2" data-v="${h(v)}">Delete workout</button><button data-a="close">Keep it</button></div>`)},
  delw2(v){delete S.wk[v];close();mark('workouts/'+v);render()},
  range(v){range=+v;render()},cal(v){calOff=Math.min(0,calOff+ +v);render()},
+ passcode(){open('Save to your database',`<p class="mut" style="margin-bottom:12px">Enter the passcode you set in Vercel. You only do this once on each phone.</p><form id="pf"><input id="pc" type="password" autocomplete="current-password" aria-label="Passcode"><button class="wide pri" style="margin-top:12px">Connect</button></form><p id="pe" role="alert" style="margin-top:12px;color:var(--rt)"></p>`)},
  reset(){open('Reset program?',`<p style="margin-bottom:16px">Your swaps and edits to the four workouts will be undone. Your history stays.</p><div class="menu"><button class="pri" data-a="reset2">Reset program</button><button data-a="close">Keep mine</button></div>`)},
  reset2(){S.set.program=PROG();saveSet();close();go('home')},
  csv(){const q=s=>`"${String(s??'').replace(/"/g,'""').replace(/^([=+@-])/,"'$1")}"`;save(`workouts-${dkey(Date.now())}.csv`,'Date,Workout,Exercise,Set,Type,Weight,Unit,Reps,RPE,Note\n'+list().flatMap(w=>w.ex.flatMap(e=>e.sets.map((s,i)=>[dkey(w.start),q(w.name),q(e.name),i+1,s.warm?'warm-up':'working',s.w,w.unit,s.r,s.rpe||'',q(e.note)].join(',')))).join('\n'))},
@@ -487,6 +488,8 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('keydown',e=>{if(!pf||sheet.open||e.metaKey||e.ctrlKey)return;const k=e.key;if(/^[0-9.]$/.test(k)&&pf.k!=='rpe')A.key(k);else if(k==='Backspace')A.key('x');else if(k==='Enter')A.padNext();else if(k==='Escape')A.padHide();else return;e.preventDefault()});
 document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='bf'){const w=num($('#bwi').value);if(!w)return toast('Enter a weight');const t=Date.now(),k=dkey(t);S.bw[k]={t,w,unit:U()};mark('bodyweight/'+k);document.activeElement?.blur();render();toast('Weight logged')}
+ if(e.target.id==='pf'){const v=$('#pc').value.trim(),m=$('#pe');if(!v)return;m.textContent='Connecting…';
+  api(null,v).then(()=>{const had=!!db;pass=v;try{localStorage.setItem(PK,v)}catch{}if(had){syncMsg='';db.refresh();flush()}else link();close();toast('Connected to your database')}).catch(x=>m.textContent={wrong_passcode:'That passcode isn’t right.',too_many_tries:'Too many tries. Wait 15 minutes.',no_database:'No Redis database is connected to this Vercel project yet.',no_passcode:'Add APP_PASSCODE (8 or more characters) in Vercel, then redeploy.',database_unreachable:'Redis didn’t answer. Try again in a minute.'}[x.code]||'Couldn’t reach the server. Try again.')}
  if(e.target.id==='cf'){const q=$('#cq').value;ask(q)}});
 document.addEventListener('change',async e=>{const t=e.target,s=S.set;
  if(t.id==='sel'){sel=t.value;return render()}
@@ -500,11 +503,25 @@ sheet.addEventListener('close',()=>{if(view!=='coach')render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();flush();awake()}});addEventListener('online',flush);setInterval(()=>Object.keys(S.dirty).length&&flush(),3e4);
 const ro=new ResizeObserver(charts);ro.observe(app);
 
+/* Saving on Vercel: the same small interface as Claude's storage, backed by /api/data */
+const PK='heavysets-pass';let pass='';try{pass=localStorage.getItem(PK)||''}catch{}
+async function api(body,p=pass){let r;try{r=await fetch('/api/data',{method:body?'POST':'GET',headers:{'x-passcode':encodeURIComponent(p)===p?p:'?',...(body&&{'Content-Type':'application/json'})},...(body&&{body:JSON.stringify(body)})})}catch{throw{code:'unavailable'}}
+ let j={};try{j=await r.json()}catch{}if(!r.ok)throw{code:j.error||'unavailable'};return j}
+function webDb(){
+ let docs=null,ver=0,loading=false;const subs=[],meta={fromCache:false};
+ const snap=p=>({id:p.split('/')[1],exists:!!docs[p],data:()=>docs[p],metadata:meta});
+ const write=async(path,data)=>{ver++;await api({path,data});ver++;if(docs)data?docs[path]=data:delete docs[path]};
+ const refresh=async()=>{if(loading)return;loading=true;try{let v,j;do{v=ver;j=await api()}while(v!==ver);docs=j.docs;syncMsg='';subs.forEach(f=>f())}catch(e){syncMsg=e.code==='wrong_passcode'?'Your passcode changed. Enter it again in Settings.':'Can’t reach the database. Saving on this phone for now.'}loading=false;const el=$('#sync');if(el)el.textContent=syncText()};
+ setInterval(()=>{if(!docs&&!document.hidden)refresh()},3e4);addEventListener('online',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ return{refresh,doc:p=>({set:d=>write(p,d),delete:()=>write(p,null),onSnapshot:f=>{subs.push(()=>f(snap(p)))},get:()=>new Promise(ok=>{let d;subs.push(()=>{if(!d){d=1;ok(snap(p))}})})}),
+  collection:c=>({onSnapshot:f=>{subs.push(()=>f({docs:Object.keys(docs).filter(k=>k.startsWith(c+'/')).map(snap),metadata:meta}))}})}}
+const link=()=>{db=webDb();connect();db.refresh()};
 const start=d=>{if(d?.act&&!act)act=d.act;if(d?.view&&V[d.view]&&d.view!=='done'&&(d.view!=='workout'||act)){view=d.view;dayN=d.dayN||0}if(d?.chat)chat=d.chat;if(d?.rest)rest=d.rest;render()};
 const hot=window.claude?.hot;try{hot?.snapshot?.(()=>clone({act,view,dayN,chat:busy?[]:chat,rest}))}catch{}
 render();if(hot?.ready)hot.ready(start);
 const use=n=>Promise.resolve(window.claude?.use?.(n)??null).catch(()=>null);
-use('db').then(d=>{db=d;if(d)connect();const el=$('#sync');if(el)el.textContent=syncText()});
+if(OUT&&pass)link();
+else use('db').then(d=>{db=d;if(d)connect();const el=$('#sync');if(el)el.textContent=syncText()});
 use('sample').then(s=>sampleFn=s||null);use('downloads').then(d=>saver=d||(OUT?webSave:null));
 }
 </script></body></html>
